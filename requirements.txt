@@ -1,0 +1,6 @@
+flask
+gunicorn
+psycopg[binary]
+requests
+joblib
+scikit-learn==1.9.1

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Googly</title>
+<style>
+  /* colors in one place, so dark mode only has to swap these */
+  :root { --bg: #f6f7f9; --card: #fff; --text: #1a1a1a; --muted: #6b7280; --line: #e5e7eb;
+          --accent: #1a73e8; --accent-soft: #e8f0fe; --on-accent: #fff; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --card: #1b1e24; --text: #e8eaed; --muted: #9aa0a6; --line: #2d3139;
+            --accent: #8ab4f8; --accent-soft: #23304a; --on-accent: #0b1a33; }
+  }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 4rem 1rem 3rem;
+         color: var(--text); background: var(--bg); }
+  main { max-width: 36rem; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 2rem; }
+  h1 { font-size: 3rem; margin: 0; letter-spacing: -0.03em; }
+  /* the 2 capital O's in "gOOgly" are googly eyes: a white eyeball with a black pupil that sits off-center,
+     and each pupil points a different way, like real googly eyes */
+  h1 .eye { position: relative; display: inline-block; color: var(--accent); isolation: isolate; }
+  /* ::before = the white eyeball, tucked behind the O (z-index -1); ::after = the pupil on top */
+  h1 .eye::before, h1 .eye::after { content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+  h1 .eye::before { width: 0.58em; height: 0.58em; background: #fff; transform: translate(-50%, -50%); z-index: -1; }
+  h1 .eye::after { width: 0.3em; height: 0.3em; background: #111;
+                   transform: translate(-50%, -50%) translate(var(--dx), var(--dy)); }
+  h1 .eye:nth-of-type(1) { --dx: -0.08em; --dy: 0.1em; }
+  h1 .eye:nth-of-type(2) { --dx: 0.1em; --dy: -0.06em; }
+  .tagline { margin: 0.25rem 0 0; color: var(--muted); }
+  form { display: flex; gap: 0.5rem; padding: 0.35rem; background: var(--card);
+         border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+  form:focus-within { border-color: var(--accent); box-shadow: 0 2px 12px rgba(26, 115, 232, 0.2); }
+  input { flex: 1; font: inherit; padding: 0.55rem 0.9rem; border: 0; background: transparent;
+          color: inherit; outline: none; min-width: 0; }
+  button { font: inherit; font-weight: 600; padding: 0.55rem 1.4rem; border: 0; border-radius: 999px;
+           background: var(--accent); color: var(--on-accent); cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 1rem 1.25rem; margin-top: 1.25rem; }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+       color: var(--muted); margin: 0 0 0.5rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 0.55rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  li:last-child { border-bottom: 0; }
+  li.empty { color: var(--muted); font-style: italic; }
+  #fingerprint li { display: flex; justify-content: space-between; gap: 1rem; }
+  #fingerprint li span { color: var(--muted); }
+  #fingerprint li code { font-family: var(--mono); font-size: 0.9rem; text-align: right; }
+  .notice { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border-radius: 8px;
+            background: var(--accent-soft); color: var(--accent); font-size: 0.9rem; }
+  .ad { text-align: center; }
+  .ad iframe { display: block; margin: 0 auto; border: 1px solid var(--line); border-radius: 6px; }
+  .ad small { display: block; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.08em;
+              text-transform: uppercase; margin-bottom: 0.5rem; }
+  footer { margin-top: 2rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+  footer p { margin: 0.3rem 0; }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <!-- aria-label so screen readers say "Googly" instead of spelling out g-O-O-g-l-y -->
+    <h1 aria-label="Googly">g<span class="eye">O</span><span class="eye">O</span>gly</h1>
+    <p class="tagline">The search engine that's always watching.</p>
+  </header>
+  <!-- triggers /search GET request when the search button is pressed -->
+  <form action="/search" method="get">
+    <input type="text" name="q" data-testid="q" autocomplete="off"
+           spellcheck="false" placeholder="Search Googly" aria-label="Search">
+    <button type="submit" data-testid="go">Search</button>
+  </form>
+  <div class="ad card">
+    <small>Advertisement</small>
+    <!-- sandbox with no allow-same-origin and no allow-scripts: whatever the
+         winning DSP sent is shown, but it cannot run code or read this page.
+         src="/ad" triggers the /ad GET requests-->
+    <iframe data-testid="ad" src="/ad" width="300" height="250" title="Advertisement"
+            sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+  <section class="card">
+    <h2>Your recent searches</h2>
+    <!-- hidden until the server gives this browser back its old cookie (cookie respawning) -->
+    <p id="respawned" class="notice" hidden>Welcome back! We recognized this browser from an earlier visit, so your old searches are back.</p>
+    <ul id="history" data-testid="history"></ul>
+  </section>
+  <!-- filled in by the fingerprint script below: what Googly can tell about this browser with no cookie -->
+  <section class="card">
+    <h2>Your browser fingerprint</h2>
+    <ul id="fingerprint" data-testid="fingerprint">
+      <li class="empty">Fingerprinting this browser...</li>
+    </ul>
+  </section>
+  <footer>
+    <p>Googly tracks you on purpose: everything it knows about this browser is shown above.</p>
+    <p>Made by <a href="https://www.linkedin.com/in/samzubatiy" target="_blank" rel="noopener noreferrer">Sam Zubatiy</a></p>
+  </footer>
+</main>
+<script>
+// Ask the server what this browser has searched for, via cookie lookup.
+// in a function so the fingerprint script can run it again after the server gives back an old cookie
+function loadHistory() {
+  fetch("/api/history", { credentials: "same-origin" })
+    .then(function (response) { return response.json(); })
+    .then(function (data) {
+      var list = document.getElementById("history");
+      // empty the list first, so running this a 2nd time doesn't show every search twice
+      list.textContent = "";
+      (data.searches || []).forEach(function (search) {
+        var item = document.createElement("li");
+        item.dataset.testid = "history-item";
+        // textContent, never innerHTML: whatever was typed is shown as text,
+        // never parsed as markup.
+        item.textContent = search.query;
+        list.appendChild(item);
+      });
+      // nothing searched yet -> say so instead of showing an empty box
+      if (list.children.length === 0) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No searches yet.";
+        list.appendChild(empty);
+      }
+    })
+    .catch(function () {
+      console.log("Couldn't load search history.");
+    });
+}
+loadHistory();
+</script>
+<!-- stateless tracking. type="module" lets it import the collect() functions from fingerprint/ (served at /fp/).
+     modules run after the page has loaded, so this never slows down the search box or the history -->
+<script type="module">
+import { collect as collectStatic } from "/fp/static/collect_static.js";
+import { collect as collectCanvas } from "/fp/canvas/collect_canvas.js";
+import { collect as collectAudio } from "/fp/audio/collect_audio.js";
+
+// adds one line to the "Your browser fingerprint" list: the label on the left, the value on the right
+// (textContent, so it's never parsed as markup)
+function show(label, value) {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = label;
+    const code = document.createElement("code");
+    code.textContent = value;
+    item.append(name, code);
+    document.getElementById("fingerprint").appendChild(item);
+}
+
+async function sendFingerprint() {
+    // run all 3 fingerprinters. none of them use cookies
+    const staticHash = await collectStatic(); // one hash of every static feature
+    const canvas = await collectCanvas(); // {text, fonts, graphic}
+    const audio = await collectAudio(); // {audio_sum, audio_sum_simple_farbled, audio_sum_complex_farbled}
+
+    // collectStatic() only returns a hash, but helpers.js also saves the exact JSON it hashed
+    // in window.__FP_FEATURES__, so the server can store every feature by name
+    const response = await fetch("/api/fingerprint", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            static_hash: staticHash,
+            features: window.__FP_FEATURES__,
+            canvas: canvas,
+            audio: audio
+        })
+    });
+    // a bad response -> jump to the .catch() at the bottom
+    if (!response.ok) throw new Error("fingerprint rejected");
+    const data = await response.json();
+
+    // remove the "Fingerprinting this browser..." line, then show the results
+    document.getElementById("fingerprint").textContent = "";
+    show("Visitor id", data.visitor_id);
+    show("Static features hash", staticHash);
+    show("Canvas hash (text)", canvas.text);
+    show("Canvas hash (shapes)", canvas.graphic);
+    show("Fonts detected", (canvas.fonts || []).length);
+    show("Audio sum", audio.audio_sum);
+
+    // the server recognized this browser from an earlier visit and gave back its old boogle_id cookie
+    // (cookie respawning) -> load the history again, now with the old cookie, so the old searches show up
+    if (data.respawned) {
+        document.getElementById("respawned").hidden = false;
+        loadHistory();
+    }
+}
+
+// if anything fails, replace the "Fingerprinting this browser..." line so it doesn't sit there forever
+sendFingerprint().catch(() => {
+    console.log("Fingerprinting failed.");
+    const waiting = document.querySelector("#fingerprint .empty");
+    if (waiting) waiting.textContent = "Couldn't fingerprint this browser.";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# python
+venv/
+training/venv/
+__pycache__/
+
+# mac
+.DS_Store
+
+# the labeled training data for the inference model (not included in this repo)
+# keep these files in training/ locally to retrain model.joblib
+training/*.jsonl.gz
+training/*_labels.csv
