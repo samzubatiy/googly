@@ -8,6 +8,8 @@ Stack: Python, Flask, PostgreSQL (psycopg 3), scikit-learn, JavaScript (Canvas a
 
 > Educational project. Every visitor can see their own fingerprint on the page.
 
+Live site: http://35.155.77.223:8000/
+
 ## What it does
 
 **1. Stateful tracking (cookies + Postgres)**
