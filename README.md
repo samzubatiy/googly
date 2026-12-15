@@ -22,6 +22,7 @@ Live site: http://35.155.77.223:8000/
   attributes from a user's search history: gender, age, education, income, industry, employment, employer size,
   home ownership and parental status.
 - Training code is in `training/`. The trained model is `model.joblib`.
+- Trained on a labeled dataset of 12,000 simulated users (870K+ searches, each tagged with all 9 attributes). The users are synthetic, so no real person's data was used. The dataset isn't redistributed here, so training/ has the code but not the data.
 - Predictions only become ad segments when the model is at least 60% confident.
 
 **3. Real-time bidding (OpenRTB)**
